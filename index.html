@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Comunidades - Semana 18-24 Diciembre 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Asap:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0D1E39; --teal:#39BB9B; --amarillo:#FED41E; --morado:#5A2899;
+  --naranja:#F98D21; --papel:#F5F8F9; --blanco:#FFFFFF; --linea:#DCE5E8;
+  --suave:#5B6C80; --dato:#EDF2F4;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--papel);color:var(--navy);font-family:'Asap',sans-serif;}
+.cabecera{background:var(--navy);padding:28px 24px 22px;}
+.cabecera .ante{color:var(--teal);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
+.cabecera h1{color:#fff;margin:6px 0 8px;font-size:26px;font-weight:700;}
+.cabecera .bajada{color:#C7D2DD;font-size:13.5px;max-width:900px;line-height:1.5;}
+.tabs{position:sticky;top:0;z-index:10;background:#fff;display:flex;gap:4px;overflow-x:auto;
+  border-bottom:1px solid var(--linea);padding:0 16px;}
+.tab-btn{border:none;background:transparent;padding:14px 16px;font-family:'Asap',sans-serif;
+  font-size:14px;font-weight:600;color:var(--suave);cursor:pointer;border-bottom:3px solid transparent;
+  white-space:nowrap;}
+.tab-btn.activo{color:var(--navy);border-bottom-color:var(--teal);}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 60px;}
+.panel{display:none;}
+.panel.activo{display:block;}
+.tab-header h2{margin:4px 0 4px;font-size:21px;}
+.tab-header p{margin:0 0 18px;color:var(--suave);font-size:13.8px;}
+
+.embudo{display:flex;flex-wrap:wrap;background:#fff;border:1px solid var(--linea);border-radius:10px;
+  margin-bottom:18px;overflow:hidden;}
+.paso{flex:1 1 180px;padding:14px 16px;border-right:1px solid var(--linea);min-width:150px;}
+.paso:last-child{border-right:none;}
+.paso-label{color:var(--teal);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+.paso-valor{font-size:25px;font-weight:700;margin:4px 0;color:var(--navy);}
+.paso-contexto{font-size:12.4px;color:var(--suave);line-height:1.4;}
+.paso.dinero .paso-valor{color:#1C8A5F;}
+.paso.pct .paso-valor{color:var(--morado);}
+.paso.cero .paso-valor{color:var(--naranja);}
+.paso.naranja .paso-valor{color:var(--naranja);}
+
+.bloque{background:#fff;border:1px solid var(--linea);border-radius:10px;padding:16px 18px;margin-bottom:16px;}
+.bloque-titulo{font-size:15.5px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.chip-num{background:var(--navy);color:#fff;font-size:12px;width:22px;height:22px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.subtitulo-bloque{font-size:13px;font-weight:600;color:var(--suave);margin:14px 0 8px;}
+
+.bloque-serie{}
+.serie-titulo{font-size:13px;color:var(--suave);margin-bottom:10px;}
+.serie{display:flex;align-items:flex-end;gap:3px;height:140px;border-bottom:2px solid var(--navy);
+  padding-bottom:4px;overflow-x:auto;}
+.barra-col{display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:18px;position:relative;}
+.barra-wrap{position:relative;width:100%;height:110px;display:flex;align-items:flex-end;justify-content:center;}
+.barra{width:60%;background:var(--teal);border-radius:2px 2px 0 0;min-height:1px;}
+.barra-cifra{position:absolute;top:-16px;font-size:9px;color:var(--suave);}
+.punto-conv{position:absolute;top:-8px;width:9px;height:9px;border-radius:50%;background:var(--morado);
+  left:50%;transform:translateX(-50%);}
+.barra-dia{font-size:9px;color:var(--suave);margin-top:4px;}
+.serie-leyenda{font-size:11.5px;color:var(--suave);margin-top:8px;}
+.punto-leyenda{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--morado);
+  margin-right:4px;}
+
+.tabla-wrap{overflow-x:auto;margin-bottom:8px;}
+table.tabla-datos{border-collapse:collapse;width:100%;font-size:12.5px;min-width:640px;}
+table.tabla-datos th{background:var(--dato);color:var(--navy);font-weight:700;padding:8px 6px;
+  text-align:right;white-space:nowrap;font-size:11px;}
+table.tabla-datos th:first-child{text-align:left;}
+table.tabla-datos td{padding:7px 6px;border-bottom:1px solid var(--linea);text-align:right;
+  font-variant-numeric:tabular-nums;white-space:nowrap;}
+table.tabla-datos td:first-child{text-align:left;white-space:normal;min-width:160px;}
+table.tabla-datos .col-total{font-weight:700;}
+table.tabla-datos .fila-total{background:#EFEFEF;border-top:2px solid var(--navy);font-weight:700;}
+.nombre-enlace{font-size:12.3px;}
+.utm-tag{font-family:'Courier New',monospace;font-size:12.3px;color:var(--morado);word-break:break-all;
+  margin-top:2px;}
+
+.barras{display:flex;flex-direction:column;gap:9px;}
+.barra-rank-fila{display:grid;grid-template-columns:200px 1fr 120px;gap:10px;align-items:center;font-size:12.6px;}
+.barra-rank-label{color:var(--navy);}
+.barra-rank-pista{background:var(--dato);border-radius:4px;height:14px;overflow:hidden;}
+.barra-rank-valor-barra{background:var(--teal);height:100%;border-radius:4px;}
+.barra-rank-valor{text-align:right;font-variant-numeric:tabular-nums;color:var(--suave);}
+
+.nota{border-radius:8px;padding:14px 16px;margin-bottom:14px;font-size:13.3px;line-height:1.55;}
+.nota p{margin:0;}
+.nota-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+.nota-analisis{background:#EDF7F4;border-left:4px solid var(--teal);}
+.nota-analisis .nota-label{color:#1C8A5F;}
+.nota-solucion{background:#FFF6E6;border-left:4px solid var(--naranja);}
+.nota-solucion .nota-label{color:var(--naranja);}
+.nota-estrategia{background:#F6F2FC;border-left:4px solid var(--morado);}
+.nota-estrategia .nota-label{color:var(--morado);}
+.nota-estrategia ul{margin:8px 0 0;padding-left:18px;}
+.nota-pie{font-size:12px;color:var(--suave);margin-top:8px;}
+.nota-inline{font-size:11px;color:var(--suave);font-style:italic;margin-top:3px;white-space:normal;max-width:260px;}
+.lista-notas{font-size:12px;color:var(--suave);margin:8px 0 0;padding-left:18px;}
+
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px;}
+.pill-ok{background:#DCF3EA;color:#1C8A5F;}
+.pill-proceso{background:#FFF3C6;color:#8A6D00;}
+.pill-problema{background:#FDE6D2;color:#B35A00;}
+.pill-info{background:#EADCF9;color:var(--morado);}
+.delta-pos{color:#1C8A5F;font-weight:600;}
+.delta-neg{color:var(--naranja);font-weight:600;}
+.pendiente{color:var(--suave);font-style:italic;}
+
+@media (max-width:860px){
+  .embudo{flex-direction:column;}
+  .paso{border-right:none;border-bottom:1px solid var(--linea);}
+  .barra-rank-fila{grid-template-columns:110px 1fr 70px;font-size:11px;}
+  .cabecera h1{font-size:21px;}
+  .barra-cifra{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="cabecera">
+  <div class="ante">Entrelingo Group · Comunidades</div>
+  <h1>Dashboard Comunidades - Semana 18-24 Diciembre 2026</h1>
+  <div class="bajada">Periodo: 18 - 24 de diciembre de 2026. Comparado contra la semana anterior (10-17 dic). Fuentes: Panel UTM Comunidades
+  (GA4 y WooCommerce), Daily log del equipo, Airtable de agendas de SkillsPRO y CRM de citas de AustraliaPRO (Rayos X
+  Migratorio). El Panel UTM Comunidades se actualizo por ultima vez el 22 de diciembre a las 9:35 (hora de Mexico): el dia 22 aun estaba en curso en ese momento (14 sesiones parciales) y los dias 23 y 24 todavia no tienen datos de trafico en esta version. El Daily log y el log de citas de AustraliaPRO si incluyen registros hasta el 23 de diciembre. Dos enlaces menores (linkedin / community / rayos_x_migratorio / espanol y facebook / community / community_en, variante en ingles) solo reportan su ultima sesion agregada al dia 18 sin desglose exacto: se repartió proporcionalmente a su peso mensual (8 y 2 sesiones) para que el total diario cuadre con el panel; es una estimacion, marcada en cada tabla.</div>
+</div>
+<div class="tabs"><button class="tab-btn activo" id="tab-traducciones" onclick="mostrarPanel('traducciones')">Traducciones</button><button class="tab-btn" id="tab-skillspro" onclick="mostrarPanel('skillspro')">SkillsPRO</button><button class="tab-btn" id="tab-australiapro" onclick="mostrarPanel('australiapro')">AustraliaPRO</button><button class="tab-btn" id="tab-gestion" onclick="mostrarPanel('gestion')">Gestion operativa</button><button class="tab-btn" id="tab-proximos2027" onclick="mostrarPanel('proximos2027')">Proximos pasos 2027</button></div>
+<main><section class="panel activo" id="panel-traducciones">
+        <div class="tab-header"><h2>Traducciones</h2><p>25 sesiones del 18 al 24 de diciembre (-57% vs. semana anterior); $420,53 en ventas verificadas acumuladas en el mes.</p></div>
+        <div class="embudo"><div class="paso">
+            <div class="paso-label">Sesiones (GA4)</div>
+            <div class="paso-valor">25</div>
+            <div class="paso-contexto">6 enlaces de comunidades, 18-24 dic</div>
+        </div><div class="paso dinero">
+            <div class="paso-label">Ventas verificadas</div>
+            <div class="paso-valor">6</div>
+            <div class="paso-contexto">acumulado diciembre, origen Comunidades</div>
+        </div><div class="paso dinero">
+            <div class="paso-label">Ingreso verificado</div>
+            <div class="paso-valor">$420,53</div>
+            <div class="paso-contexto">6 pedidos acumulados en diciembre</div>
+        </div></div>
+        <div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">1</span>Trafico diario - total de la linea (6 enlaces)</div>
+        <div class="bloque-serie">
+        <div class="serie-titulo">Sesiones por dia - Traducciones</div>
+        <div class="serie"><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">4</div><div class="barra" style="height:44%"></div></div><div class="barra-dia">18</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">9</div><div class="barra" style="height:100%"></div></div><div class="barra-dia">19</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">1</div><div class="barra" style="height:11%"></div></div><div class="barra-dia">20</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">4</div><div class="barra" style="height:44%"></div></div><div class="barra-dia">21</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">7</div><div class="barra" style="height:78%"></div></div><div class="barra-dia">22</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra" style="height:0%"></div></div><div class="barra-dia">23</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra" style="height:0%"></div></div><div class="barra-dia">24</div></div></div>
+        <div class="serie-leyenda"><span class="punto-leyenda"></span> dia con conversion registrada en GA4</div>
+    </div>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">2</span>Trafico por enlace, dia a dia (ordenado de mayor a menor)</div>
+        <div class="tabla-wrap">
+    <table class="tabla-datos tabla-utm-dias">
+        <thead><tr><th>Enlace</th><th>18</th><th>19</th><th>20</th><th>21</th><th>22</th><th>23</th><th>24</th><th>Total</th></tr></thead>
+        <tbody><tr><td class="nombre-enlace">Licencia de conducir - WhatsApp<div class="utm-tag">whatsapp/comunidad/traduccion_licencia_1h</div></td><td>2</td><td>6</td><td>1</td><td>-</td><td>2</td><td>-</td><td>-</td><td class="col-total">11</td></tr><tr><td class="nombre-enlace">Cotizador - WhatsApp<div class="utm-tag">comunidades/cotizador/whatssapp</div></td><td>1</td><td>3</td><td>-</td><td>2</td><td>4</td><td>-</td><td>-</td><td class="col-total">10</td></tr><tr><td class="nombre-enlace">Cotizador - Facebook<div class="utm-tag">comunidades/cotizador/facebook</div></td><td>1</td><td>-</td><td>-</td><td>2</td><td>1</td><td>-</td><td>-</td><td class="col-total">4</td></tr><tr><td class="nombre-enlace">Black Week - WhatsApp<div class="utm-tag">whatsapp/community/blackweek/comunidades</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">0</td></tr><tr><td class="nombre-enlace">Licencia de conducir - Facebook<div class="utm-tag">facebook/grupo/traduccion_licencia_1h</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">0</td></tr><tr><td class="nombre-enlace">Cotizador - LinkedIn<div class="utm-tag">linkedin/cotizador/entrelingo</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">0</td></tr>
+        <tr class="fila-total"><td>Total linea</td><td>4</td><td>9</td><td>1</td><td>4</td><td>7</td><td>-</td><td>-</td><td class="col-total">25</td></tr>
+        </tbody>
+    </table>
+    </div>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">3</span>Ventas verificadas (WooCommerce, acumulado de diciembre)</div>
+        <div class="tabla-wrap"><table class="tabla-datos">
+    <thead><tr><th>Pedido</th><th>Fecha</th><th>Producto</th><th>Origen en WooCommerce</th><th>Monto</th></tr></thead>
+    <tbody><tr><td>#Wc0005487</td><td>1 dic</td><td>NAATI Estandar Express (1 pagina)</td><td><div class="utm-tag">comunidades / cotizador / whatssapp</div><div class="nota-inline">GA4 y WooCommerce coinciden en la misma UTM. Fuera de esta semana.</div></td><td class="col-total">$59,39</td></tr><tr><td>#Wc0005501</td><td>1 dic</td><td>Traducciones - MULTIPACK CERTIFICADA (10 articulos)</td><td><div class="utm-tag">directo (cupon Black Week: blackweekcom)</div><div class="nota-inline">Cupon propio de la campana Black Week. Fuera de esta semana.</div></td><td class="col-total">$151,92</td></tr><tr><td>navidad5</td><td>sin fecha exacta</td><td>Traducciones (cupon Navidad5)</td><td><div class="utm-tag">directo (cupon Navidad5)</div><div class="nota-inline">Cupon propio de la campana de Navidad; WooCommerce no trae la UTM del lote.</div></td><td class="col-total">$36,78</td></tr><tr><td>#Wc0005708</td><td>12 dic</td><td>NAATI Licencia de conducir Ultra Express (1 pagina)</td><td><div class="utm-tag">whatsapp / comunidad / traduccion_licencia_1h</div><div class="nota-inline">GA4 y WooCommerce coinciden en la misma UTM. Fuera de esta semana.</div></td><td class="col-total">$65,99</td></tr><tr><td>#Wc0005720</td><td>13 dic</td><td>NAATI Certificada Regular (2 paginas)</td><td><div class="utm-tag">comunidades / cotizador / whatssapp</div><div class="nota-inline">GA4 y WooCommerce coinciden en la misma UTM. Fuera de esta semana.</div></td><td class="col-total">$40,46</td></tr><tr><td>#Wc0005800</td><td>17 dic</td><td>NAATI Licencia de conducir Ultra Express (1 pagina)</td><td><div class="utm-tag">whatsapp / comunidad / traduccion_licencia_1h</div><div class="nota-inline">GA4 y WooCommerce coinciden en la misma UTM. Pedido nuevo verificado esta semana (17 dic), fuera del rango 18-24 pero aun no reportado antes.</div></td><td class="col-total">$65,99</td></tr>
+    <tr class="fila-total"><td colspan="4">Total verificado</td><td class="col-total">$420,53</td></tr>
+    </tbody></table></div><p class="nota-pie">El Panel UTM Comunidades es de mes en curso, asi que esta tabla acumula todas las ventas verificadas de diciembre, no solo las de esta semana. El pedido #Wc0005800 (17 dic) se verifico esta semana y aun no se habia reportado.</p>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">4</span>Hallazgos adicionales (no suman a los totales de arriba)</div>
+        <p class="nota-pie"><strong>#Wc0005584</strong> (4 dic, $41,79, NAATI Licencia de conducir Regular (1 pagina)): GA4 se lo atribuye a &ldquo;Grupos facebook / Redes sociales / comunidades&rdquo;, una UTM escrita a mano que no esta en la pestana oficial del UTM Builder; WooCommerce lo registraba como directo. No suma a ningun total de arriba. Sigue sin resolverse desde hace 3 semanas.</p>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">5</span>Comparativo vs. semana anterior (10 - 17 de diciembre de 2026)</div>
+        <div class="barra-rank-fila" style="grid-template-columns:200px 1fr 170px;"><div class="barra-rank-label">Sesiones (GA4)</div><div class="barra-rank-valor">17 de diciembre de 2026: 58 &rarr; 24 de diciembre de 2026: 25</div><div class="barra-rank-valor"><span class="delta-neg">-56.9%</span></div></div><div class="barra-rank-fila" style="grid-template-columns:200px 1fr 170px;"><div class="barra-rank-label">Ventas acumuladas (N)</div><div class="barra-rank-valor">17 de diciembre de 2026: 5 &rarr; 24 de diciembre de 2026: 6</div><div class="barra-rank-valor"><span class="delta-pos">+20.0%</span></div></div><div class="barra-rank-fila" style="grid-template-columns:200px 1fr 170px;"><div class="barra-rank-label">Ingreso acumulado</div><div class="barra-rank-valor">17 de diciembre de 2026: $354,54 &rarr; 24 de diciembre de 2026: $420,53</div><div class="barra-rank-valor"><span class="delta-pos">+18.6%</span></div></div>
+    </div><div class="nota nota-analisis"><div class="nota-label">Analisis</div><p>Traducciones sumo 25 sesiones esta semana, un 57% menos que las 58 de la semana pasada: no hubo un pico comparable al de whatsapp/comunidad/traduccion_licencia_1h de los dias 15-17. Aun asi, se verifico una venta nueva esta semana (#Wc0005800, 17 dic, 65,99 AUD) que no se habia reportado, llevando el acumulado de diciembre a 6 pedidos por $420,53. La caida de trafico no vino acompanada de una caida proporcional en ventas, lo que sugiere que el trafico de esta semana fue de menor calidad o que las ventas dependen mas del acumulado de visitas recientes que del trafico del mismo dia.</p></div><div class="nota nota-estrategia"><div class="nota-label">Estrategia</div><p>El trafico de Traducciones cayo de 58 a 25 sesiones (-57%) frente a la semana pasada: ningun enlace tuvo un pico como el de traduccion_licencia_1h de los dias 15-17. Pese a eso, se verifico el pedido #Wc0005800 (17 dic, 65,99 AUD), que eleva el acumulado de diciembre a 6 pedidos por 420,53 AUD. Decision para la proxima semana: concentrar el contenido de la ultima semana del mes en el enlace de licencia de conducir, que sigue siendo el que mas convierte, y resolver de una vez el hallazgo del pedido con UTM escrita a mano antes de cerrar el mes.</p></div><div class="nota nota-solucion"><div class="nota-label">Solucion</div><p>Para la ultima semana del mes: reforzar contenido hacia whatsapp/comunidad/traduccion_licencia_1h (el enlace que mas trafico y ventas trae), y cerrar con Woo/Adwords la atribucion del hallazgo de UTM escrita a mano antes del cierre de diciembre.</p></div>
+    </section><section class="panel" id="panel-skillspro">
+        <div class="tab-header"><h2>SkillsPRO</h2><p>9 sesiones del 18 al 24 de diciembre (-36% vs. semana anterior); 10 agendas acumuladas en el mes.</p></div>
+        <div class="embudo"><div class="paso">
+            <div class="paso-label">Sesiones (GA4)</div>
+            <div class="paso-valor">9</div>
+            <div class="paso-contexto">6 enlaces de sesion estrategica (ES + EN); GA4 solo aporta trafico</div>
+        </div><div class="paso pct">
+            <div class="paso-label">Agendas (Airtable)</div>
+            <div class="paso-valor">10</div>
+            <div class="paso-contexto">acumulado diciembre: 1 Facebook, 9 WhatsApp</div>
+        </div><div class="paso cero">
+            <div class="paso-label">Venta</div>
+            <div class="paso-valor">0</div>
+            <div class="paso-contexto">sin ventas cerradas en lo que va del mes</div>
+        </div></div>
+        <div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">1</span>Trafico diario - total de la linea (6 enlaces)</div>
+        <div class="bloque-serie">
+        <div class="serie-titulo">Sesiones por dia - SkillsPRO</div>
+        <div class="serie"><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">3</div><div class="barra" style="height:100%"></div><div class="punto-conv"></div></div><div class="barra-dia">18</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra" style="height:0%"></div></div><div class="barra-dia">19</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">3</div><div class="barra" style="height:100%"></div></div><div class="barra-dia">20</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">1</div><div class="barra" style="height:33%"></div></div><div class="barra-dia">21</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">2</div><div class="barra" style="height:67%"></div></div><div class="barra-dia">22</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra" style="height:0%"></div></div><div class="barra-dia">23</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra" style="height:0%"></div></div><div class="barra-dia">24</div></div></div>
+        <div class="serie-leyenda"><span class="punto-leyenda"></span> dia en que se registro novedad en Airtable</div>
+    </div>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">2</span>Trafico por enlace, dia a dia (ordenado de mayor a menor)</div>
+        <div class="tabla-wrap">
+    <table class="tabla-datos tabla-utm-dias">
+        <thead><tr><th>Enlace</th><th>18</th><th>19</th><th>20</th><th>21</th><th>22</th><th>23</th><th>24</th><th>Total</th></tr></thead>
+        <tbody><tr><td class="nombre-enlace">Sesion estrategica - WhatsApp (ES)<div class="utm-tag">whatsapp/community/community_es</div></td><td>1</td><td>-</td><td>3</td><td>-</td><td>2</td><td>-</td><td>-</td><td class="col-total">6</td></tr><tr><td class="nombre-enlace">Sesion estrategica - Facebook (ES)<div class="utm-tag">facebook/community/community_es</div></td><td>1</td><td>-</td><td>-</td><td>1</td><td>-</td><td>-</td><td>-</td><td class="col-total">2</td></tr><tr><td class="nombre-enlace">Strategic session - Facebook (EN)<div class="utm-tag">facebook/community/community_en</div></td><td>1</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">1</td></tr><tr><td class="nombre-enlace">Sesion estrategica - LinkedIn (ES)<div class="utm-tag">linkedin/community/community_es</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">0</td></tr><tr><td class="nombre-enlace">Strategic session - WhatsApp (EN)<div class="utm-tag">whatsapp/community/community_en</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">0</td></tr><tr><td class="nombre-enlace">Strategic session - LinkedIn (EN)<div class="utm-tag">linkedin/community/community_en</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">0</td></tr>
+        <tr class="fila-total"><td>Total linea</td><td>3</td><td>-</td><td>3</td><td>1</td><td>2</td><td>-</td><td>-</td><td class="col-total">9</td></tr>
+        </tbody>
+    </table>
+    </div>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">3</span>Agendas acumuladas de diciembre (Airtable)</div>
+        <div class="barras"><div class="barra-rank-fila">
+            <div class="barra-rank-label">Facebook</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:11%"></div></div>
+            <div class="barra-rank-valor">1</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">LinkedIn</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:0%"></div></div>
+            <div class="barra-rank-valor">0</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">WhatsApp</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:100%"></div></div>
+            <div class="barra-rank-valor">9</div>
+        </div></div><p class="subtitulo-bloque">Estado de cada agenda</p><div class="tabla-wrap"><table class="tabla-datos">
+    <thead><tr><th>Fecha</th><th>Nombre</th><th>Canal</th><th>Estado</th></tr></thead>
+    <tbody><tr><td>1 dic</td><td>Hernan Carmona</td><td>WhatsApp</td><td>Ejecutada</td></tr><tr><td>2 dic</td><td>Carlos Ogaz</td><td>WhatsApp</td><td>Invitado</td></tr><tr><td>2 dic</td><td>Maria (Mapagom19)</td><td>WhatsApp</td><td>Invitado</td></tr><tr><td>11 dic</td><td>Diego Valdebenito</td><td>WhatsApp</td><td>Ejecutada</td></tr><tr><td>14 dic</td><td>Ricardo (Respana814)</td><td>WhatsApp</td><td>Ejecutada</td></tr><tr><td>15 dic</td><td>Olanre (Lanre_abijo)</td><td>WhatsApp</td><td>Invitado</td></tr><tr><td>16 dic</td><td>Olanre (Lanre_abijo)</td><td>WhatsApp</td><td>Invitado</td></tr><tr><td>16 dic</td><td>Maria (Nandameji)</td><td>WhatsApp</td><td>Inasistente</td></tr><tr><td>17 dic</td><td>Franco (Capello745)</td><td>WhatsApp</td><td>Incompleto</td></tr><tr><td>sin fecha exacta</td><td>Sin identificar</td><td>Facebook</td><td>No legible en la exportacion</td></tr></tbody></table></div><p class="nota-pie">Nuevo desde el corte pasado (8 agendas): Maria (Nandameji), que no se presento el 18 de diciembre, y Franco (Capello745), con agenda incompleta del 17 de diciembre.</p><ul class="lista-notas"><li>Sesion estrategica - WhatsApp (ES): 26 sesiones en el mes y 18 reservas; ninguna reserva nueva confirmada esta semana todavia.</li><li>Sesion estrategica - Facebook (ES): 12 en el mes, sin conversion.</li><li>Sesion estrategica - LinkedIn (ES): Sin sesiones desde el dia 16.</li><li>Strategic session - WhatsApp (EN): Sin sesiones desde el dia 17.</li><li>Strategic session - Facebook (EN): Estimado: ultima sesion agregada el dia 18 (reparto proporcional, ver nota metodologica).</li></ul>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">4</span>Comparativo vs. semana anterior (10 - 17 de diciembre de 2026)</div>
+        <div class="barra-rank-fila" style="grid-template-columns:200px 1fr 170px;"><div class="barra-rank-label">Sesiones (GA4)</div><div class="barra-rank-valor">17 de diciembre de 2026: 14 &rarr; 24 de diciembre de 2026: 9</div><div class="barra-rank-valor"><span class="delta-neg">-35.7%</span></div></div><div class="barra-rank-fila" style="grid-template-columns:200px 1fr 170px;"><div class="barra-rank-label">Agendas acumuladas (mes)</div><div class="barra-rank-valor">17 de diciembre de 2026: 8 &rarr; 24 de diciembre de 2026: 10</div><div class="barra-rank-valor"><span class="delta-pos">+25.0%</span></div></div><div class="barra-rank-fila" style="grid-template-columns:200px 1fr 170px;"><div class="barra-rank-label">Agendas ejecutadas (mes)</div><div class="barra-rank-valor">17 de diciembre de 2026: 3 &rarr; 24 de diciembre de 2026: 3</div><div class="barra-rank-valor"><span class="delta-pos">+0.0%</span></div></div>
+    </div><div class="nota nota-analisis"><div class="nota-label">Analisis</div><p>El trafico bajo de 14 a 9 sesiones (-36%), pero el Airtable sumo 2 registros nuevos: Maria (Nandameji) no se presento el 18 de diciembre y Franco (Capello745) quedo con una agenda incompleta del 17 de diciembre. El total de agendas del mes sube de 8 a 10, pero las ejecutadas se mantienen en 3: la tasa de ejecucion baja de 37.5% a 30.0% porque crecio el numero de agendas sin cerrarse, no porque bajara la ejecucion. La decision de mejora es operativa, no de trafico: hay que convertir mejor lo que ya se agenda.</p></div><div class="nota nota-estrategia"><div class="nota-label">Estrategia</div><p>El trafico bajo de 14 a 9 sesiones (-36%), pero el Airtable sumo 2 registros nuevos desde el corte pasado: Maria (Nandameji), que no se presento el 18 de diciembre, y Franco (Capello745), con una agenda incompleta del 17 de diciembre. El total de agendas del mes sube de 8 a 10 (1 Facebook, 9 WhatsApp), con 3 ejecutadas, lo mismo que la semana pasada: la tasa de ejecucion bajo de 37,5% a 30% porque crecio el numero de agendas sin cerrarse. Decision: antes de agendar una nueva sesion, confirmar asistencia por WhatsApp el dia anterior para reducir inasistencias e incompletos.</p></div><div class="nota nota-solucion"><div class="nota-label">Solucion</div><p>Confirmar asistencia por WhatsApp el dia anterior a cada sesion agendada para bajar inasistencias e incompletos, y cerrar la agenda invitada de mas tiempo (Carlos, desde el 2 de diciembre) antes de fin de ano.</p></div>
+    </section><section class="panel" id="panel-australiapro">
+        <div class="tab-header"><h2>AustraliaPRO</h2><p>18 sesiones de comunidades y 29 citas registradas del 18 al 24 de diciembre (867% vs. semana anterior en citas).</p></div>
+        <div class="embudo"><div class="paso">
+            <div class="paso-label">Sesiones (GA4)</div>
+            <div class="paso-valor">18</div>
+            <div class="paso-contexto">6 enlaces de Rayos X Migratorio (ES + EN), solo trafico de comunidades</div>
+        </div><div class="paso pct">
+            <div class="paso-label">Citas (CRM)</div>
+            <div class="paso-valor">29</div>
+            <div class="paso-contexto">11 asistieron, 18 no asistieron</div>
+        </div><div class="paso cero">
+            <div class="paso-label">Ventas</div>
+            <div class="paso-valor">0</div>
+            <div class="paso-contexto">sin ventas cerradas en la semana</div>
+        </div></div>
+        <div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">1</span>Trafico diario - total de la linea (6 enlaces)</div>
+        <div class="bloque-serie">
+        <div class="serie-titulo">Sesiones por dia - AustraliaPRO</div>
+        <div class="serie"><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">7</div><div class="barra" style="height:100%"></div></div><div class="barra-dia">18</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">3</div><div class="barra" style="height:43%"></div></div><div class="barra-dia">19</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">2</div><div class="barra" style="height:29%"></div></div><div class="barra-dia">20</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">1</div><div class="barra" style="height:14%"></div></div><div class="barra-dia">21</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">5</div><div class="barra" style="height:71%"></div></div><div class="barra-dia">22</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra" style="height:0%"></div></div><div class="barra-dia">23</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra" style="height:0%"></div></div><div class="barra-dia">24</div></div></div>
+        
+    </div>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">2</span>Trafico por enlace, dia a dia (ordenado de mayor a menor)</div>
+        <div class="tabla-wrap">
+    <table class="tabla-datos tabla-utm-dias">
+        <thead><tr><th>Enlace</th><th>18</th><th>19</th><th>20</th><th>21</th><th>22</th><th>23</th><th>24</th><th>Total</th></tr></thead>
+        <tbody><tr><td class="nombre-enlace">Rayos X - WhatsApp (ES)<div class="utm-tag">whatsapp/community/rayos_x_migratorio/espanol</div></td><td>5</td><td>3</td><td>2</td><td>1</td><td>4</td><td>-</td><td>-</td><td class="col-total">15</td></tr><tr><td class="nombre-enlace">Rayos X - LinkedIn (ES)<div class="utm-tag">linkedin/community/rayos_x_migratorio/espanol</div></td><td>2</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">2</td></tr><tr><td class="nombre-enlace">Rayos X - Facebook (EN)<div class="utm-tag">facebook/community/rayos_x_migratorio/ingles</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>1</td><td>-</td><td>-</td><td class="col-total">1</td></tr><tr><td class="nombre-enlace">Rayos X - Facebook (ES)<div class="utm-tag">facebook/community/rayos_x_migratorio/espanol</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">0</td></tr><tr><td class="nombre-enlace">YouTube - canal bibliografia<div class="utm-tag">youtube/social/canal/bibliografia</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">0</td></tr><tr><td class="nombre-enlace">Rayos X - WhatsApp (EN)<div class="utm-tag">whatsapp/community/rayos_x_migratorio/ingles</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">0</td></tr>
+        <tr class="fila-total"><td>Total linea</td><td>7</td><td>3</td><td>2</td><td>1</td><td>5</td><td>-</td><td>-</td><td class="col-total">18</td></tr>
+        </tbody>
+    </table>
+    </div>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">3</span>Citas (cruce log Nathanael + CRM Bitrix24, 18-24 dic)</div>
+        <p>El cruce del log de citas de Nathanael con el CRM de Rayos X Migratorio registra 29 agendas en la semana: 11 asistieron (37.9%) y 18 no asistieron. Sin ventas cerradas todavia.</p>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">4</span>Comparativo vs. semana anterior (10 - 17 de diciembre de 2026)</div>
+        <div class="barra-rank-fila" style="grid-template-columns:200px 1fr 170px;"><div class="barra-rank-label">Sesiones (GA4)</div><div class="barra-rank-valor">17 de diciembre de 2026: 29 &rarr; 24 de diciembre de 2026: 18</div><div class="barra-rank-valor"><span class="delta-neg">-37.9%</span></div></div><div class="barra-rank-fila" style="grid-template-columns:200px 1fr 170px;"><div class="barra-rank-label">Citas registradas (CRM)</div><div class="barra-rank-valor">17 de diciembre de 2026: 3 &rarr; 24 de diciembre de 2026: 29</div><div class="barra-rank-valor"><span class="delta-pos">+866.7%</span></div></div><div class="barra-rank-fila" style="grid-template-columns:200px 1fr 170px;"><div class="barra-rank-label">Ventas cerradas</div><div class="barra-rank-valor">17 de diciembre de 2026: 0 &rarr; 24 de diciembre de 2026: 0</div><div class="barra-rank-valor"><span class="pill pill-info">sin base previa</span></div></div>
+    </div><div class="nota nota-analisis"><div class="nota-label">Analisis</div><p>El trafico de Rayos X bajo de 29 a 18 sesiones (-38%), pero el cruce de citas con el CRM registra mucha mas actividad que la semana pasada: 29 citas frente a 3, con 11 asistencias (37.9%). La asistencia sigue siendo el cuello de botella: 18 de 29 citas no se presentaron, y de nuevo no hubo ventas cerradas. El problema no es de volumen de agendamiento, sino de conversion de cita a consultoria vendida.</p></div><div class="nota nota-estrategia"><div class="nota-label">Estrategia</div><p>El trafico de Rayos X bajo de 29 a 18 sesiones (-38%), pero el cruce de citas con el CRM registra bastante mas actividad que la semana pasada: 29 citas (vs. 3) y 11 asistencias (38%), aunque sin ventas cerradas de nuevo. La asistencia sigue siendo el cuello de botella (18 de 29 citas no se presentaron). Decision: antes de escalar mas agendamiento, revisar con Nathanael el guion de confirmacion previo a la cita para subir la tasa de asistencia, que hoy ronda el 38%.</p></div><div class="nota nota-solucion"><div class="nota-label">Solucion</div><p>Revisar con Nathanael el guion de confirmacion previo a la cita (recordatorio 24h y 2h antes) para subir la tasa de asistencia del 38% actual, y evaluar si vale la pena retomar la publicidad paga de Rayos X para compensar la caida organica de trafico.</p></div>
+    </section><section class="panel" id="panel-gestion">
+        <div class="tab-header"><h2>Gestion operativa</h2><p>259 acciones del equipo entre el 18 y el 24 de diciembre (-36% vs. semana anterior); 3.528 miembros de WhatsApp y 2.811 de Facebook al 24 de diciembre.</p></div>
+        <div class="embudo"><div class="paso">
+            <div class="paso-label">Acciones de la semana</div>
+            <div class="paso-valor">259</div>
+            <div class="paso-contexto">Daily log, 18-24 dic, todas las lineas</div>
+        </div><div class="paso pct">
+            <div class="paso-label">Miembros WhatsApp</div>
+            <div class="paso-valor">3.528</div>
+            <div class="paso-contexto">24 dic · +4 vs corte anterior (grupos comparables)</div>
+        </div><div class="paso pct">
+            <div class="paso-label">Miembros Facebook</div>
+            <div class="paso-valor">2.811</div>
+            <div class="paso-contexto">24 dic · 4 grupos propios (1 nuevo: Engineers Australia)</div>
+        </div></div>
+        <div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">1</span>Publicaciones, comentarios y DMs por linea de servicio (18-24 dic)</div>
+        <div class="barras"><div class="barra-rank-fila">
+            <div class="barra-rank-label">SkillsPRO</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:100%"></div></div>
+            <div class="barra-rank-valor">108 · 65 pub - 4 com - 39 DM</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">AustraliaPRO</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:75%"></div></div>
+            <div class="barra-rank-valor">81 · 63 pub - 8 com - 10 DM</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Entrelingo</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:65%"></div></div>
+            <div class="barra-rank-valor">70 · 62 pub - 3 com - 5 DM</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">JobPRO</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:0%"></div></div>
+            <div class="barra-rank-valor">0 · 0 pub - 0 com - 0 DM</div>
+        </div></div><p class="nota-pie">Por canal: WhatsApp 234 · Facebook 25. Sin registros por LinkedIn ni JobPRO esta semana. Sin actividad registrada el 20 dic y el 24 dic (fin de semana largo de Navidad).</p>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">2</span>Crecimiento del grupo - WhatsApp (corte anterior vs. 24 dic)</div>
+        <div class="tabla-wrap"><table class="tabla-datos">
+    <thead><tr><th>Grupo</th><th>Miembros (corte anterior)</th><th>Miembros (24 dic)</th><th>Variacion</th></tr></thead>
+    <tbody><tr><td>Latino Networking AU 🇦🇺🐨</td><td class="col-total">786</td><td class="col-total">783</td><td><span class="delta-neg">-3</span></td></tr><tr><td>webinar viejo</td><td class="col-total">829</td><td class="col-total">823</td><td><span class="delta-neg">-6</span></td></tr><tr><td>webinar nuevo</td><td class="col-total">263</td><td class="col-total">261</td><td><span class="delta-neg">-2</span></td></tr><tr><td>Latino Networking AU (Queensland) 🦘🇦🇺🐨🌏</td><td class="col-total">338</td><td class="col-total">339</td><td><span class="delta-pos">+1</span></td></tr><tr><td>Engineers Australia | Latino Support ⚙️🛑🦾</td><td class="col-total">130</td><td class="col-total">138</td><td><span class="delta-pos">+8</span></td></tr><tr><td>Migracion sin filtros 🦘🇦🇺</td><td class="col-total">135</td><td class="col-total">138</td><td><span class="delta-pos">+3</span></td></tr><tr><td>Skills Assessment para Latinos 🦘</td><td class="col-total">118</td><td class="col-total">121</td><td><span class="delta-pos">+3</span></td></tr><tr><td>Latino Networking AU (Victoria) 🦘🇦🇺🐨🌏</td><td class="col-total">161</td><td class="col-total">160</td><td><span class="delta-neg">-1</span></td></tr><tr><td>Latino Networking AU (New South Wales) 🌊🇦🇺🦘🐨🌏</td><td class="col-total">134</td><td class="col-total">138</td><td><span class="delta-pos">+4</span></td></tr><tr><td>Latino Networking AU (Western Australia) 🦘🇦🇺🌏🐨</td><td class="col-total">158</td><td class="col-total">155</td><td><span class="delta-neg">-3</span></td></tr><tr><td>Latino Networking AU (South Australia) 🦘🇦🇺🌏🐨</td><td class="col-total">112</td><td class="col-total">112</td><td><span class="delta-pos">+0</span></td></tr><tr><td>Latino Networking AU (Tasmania) 🦘🇦🇺🌏🐨</td><td class="col-total">60</td><td class="col-total">60</td><td><span class="delta-pos">+0</span></td></tr><tr><td>Latino Networking AU (Northern Territory) 🦘🇦🇺🌏🐨</td><td class="col-total">31</td><td class="col-total">31</td><td><span class="delta-pos">+0</span></td></tr><tr><td>Bootcamp de creencias limitantes</td><td class="col-total">137</td><td class="col-total">137</td><td><span class="delta-pos">+0</span></td></tr><tr><td>webinar mafe (grupo nuevo)</td><td class="col-total">-</td><td class="col-total">132</td><td><span class="pill pill-info">grupo nuevo</span></td></tr>
+    <tr class="fila-total"><td>Total</td><td class="col-total">3.392</td><td class="col-total">3.528</td><td>+136</td></tr>
+    </tbody></table></div><p class="nota-pie">Corte al 24 de diciembre de 2026 (Bootcamp de creencias limitantes se mantiene en su corte del 17 dic). El grupo &ldquo;webinar mafe&rdquo; es nuevo en el reporte (132 miembros): su variacion no es comparable todavia. Sin ese grupo nuevo, el total pasa de 3.392 a 3.396 (+4).</p><p class="subtitulo-bloque">Grupos de Facebook (conteo al 24 dic)</p><div class="tabla-wrap"><table class="tabla-datos"><thead><tr><th>Grupo</th><th>Miembros</th></tr></thead><tbody><tr><td>Latino Networking in Australia</td><td class="col-total">1.900</td></tr><tr><td>Australia Migracion sin filtros 🦘</td><td class="col-total">43</td></tr><tr><td>Skills Assessment para Latinos 🦘</td><td class="col-total">42</td></tr><tr><td>Engineers Australia | Latino Support 🦘🇦🇺⚙️ (grupo nuevo)</td><td class="col-total">826</td></tr><tr class="fila-total"><td>Total</td><td class="col-total">2.811</td></tr></tbody></table></div><p class="nota-pie">El grupo &ldquo;Engineers Australia | Latino Support&rdquo; es nuevo en Facebook (826 miembros, ya existia en WhatsApp). Sin contarlo, el total de Facebook pasa de 1.982 a 1.985 (+3).</p>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">3</span>Comparativo vs. semana anterior (10 - 17 de diciembre de 2026)</div>
+        <div class="barra-rank-fila" style="grid-template-columns:200px 1fr 170px;"><div class="barra-rank-label">Acciones del equipo</div><div class="barra-rank-valor">17 de diciembre de 2026: 402 &rarr; 24 de diciembre de 2026: 259</div><div class="barra-rank-valor"><span class="delta-neg">-35.6%</span></div></div><div class="barra-rank-fila" style="grid-template-columns:200px 1fr 170px;"><div class="barra-rank-label">Miembros WhatsApp (comparable)</div><div class="barra-rank-valor">17 de diciembre de 2026: 3.392 &rarr; 24 de diciembre de 2026: 3.396</div><div class="barra-rank-valor"><span class="delta-pos">+0.1%</span></div></div><div class="barra-rank-fila" style="grid-template-columns:200px 1fr 170px;"><div class="barra-rank-label">Miembros Facebook (comparable)</div><div class="barra-rank-valor">17 de diciembre de 2026: 1.982 &rarr; 24 de diciembre de 2026: 1.985</div><div class="barra-rank-valor"><span class="delta-pos">+0.2%</span></div></div>
+    </div><div class="nota nota-analisis"><div class="nota-label">Analisis</div><p>El equipo registro 259 acciones, un 36% menos que la semana pasada (402), explicado por los dias sin registro del 20 dic y el 24 dic por el fin de semana largo de Navidad. SkillsPRO fue la linea mas activa esta semana (108), seguida de AustraliaPRO (81) y Entrelingo (70); JobPRO no registro ninguna accion. En miembros, descontando los dos grupos nuevos que se suman este reporte (webinar mafe en WhatsApp y Engineers Australia en Facebook), el crecimiento organico fue positivo pero modesto: WhatsApp +4 y Facebook +3.</p></div><div class="nota nota-estrategia"><div class="nota-label">Estrategia</div><p>Las acciones del equipo bajaron de 402 a 259 (-36%), explicable por los dias sin registro del 20 y 24 de diciembre (fin de semana largo de Navidad). Entrelingo paso de liderar el conteo semanal a quedar tercero: SkillsPRO fue la linea mas activa esta semana (108 de 259), seguida de AustraliaPRO (81) y Entrelingo (70); JobPRO no registro ninguna accion. En miembros, los grupos de WhatsApp (sin contar el grupo nuevo) suben de 3.392 a 3.396 (+4) y los de Facebook (sin contar el grupo nuevo) de 1.982 a 1.985 (+3): crecimiento organico modesto pero positivo en ambos canales. El reporte de esta semana debe enviarse directamente a cada lider de linea (Jose en Traducciones, Mariana Mosquera en SkillsPRO, Valentina en AustraliaPRO) junto con sus observaciones y plan de accion puntual, tal como lo pidio Mafe.</p></div><div class="nota nota-solucion"><div class="nota-label">Solucion</div><p>Enviar este reporte directamente a cada lider de linea (Jose en Traducciones, Mariana Mosquera en SkillsPRO, Valentina en AustraliaPRO) junto con las observaciones y el plan de accion de esta semana, y planificar de antemano la cobertura del Daily log para la semana de Ano Nuevo.</p></div>
+    </section><section class="panel" id="panel-proximos2027">
+        <div class="tab-header"><h2>Proximos pasos 2027</h2><p>Iniciativas nuevas para 2027, mas alla de los canales y metricas que ya sigue este dashboard.</p></div>
+        <div class="bloque">
+        <div class="bloque-titulo">Aumentar resenas en Facebook de Entrelingo</div>
+        <p>Usar la misma cuenta de Facebook del lote para pedir resenas positivas a clientes ya atendidos, premiando a quien la deje con un recurso de valor.</p>
+        <p class="subtitulo-bloque">Acciones concretas</p>
+        <ul class="lista-notas"><li>Identificar clientes recientes (Traducciones, SkillsPRO, AustraliaPRO) con buena experiencia confirmada para invitarlos a dejar resena.</li><li>Definir el recurso de valor que se entrega como incentivo (ej. guia descargable o checklist) y dejarlo listo antes de lanzar.</li><li>Publicar el llamado a resenar desde la cuenta de Facebook del lote, con instrucciones claras de donde dejar la resena.</li><li>Hacer seguimiento semanal al numero de resenas nuevas y reportarlo en el dashboard de Gestion operativa.</li></ul>
+        <p class="nota-pie"><strong>Responsable:</strong> Equipo de comunidades (Felipe/Juliana) con apoyo de Lys &middot; <strong>Fecha objetivo:</strong> Enero 2027</p>
+    </div><div class="bloque">
+        <div class="bloque-titulo">Abarcar mas plataformas: Reddit</div>
+        <p>Sumar Reddit a los canales que ya maneja el lote (Facebook y WhatsApp), con perfiles nuevos y comunidades afines a los servicios de Entrelingo Group.</p>
+        <p class="subtitulo-bloque">Acciones concretas</p>
+        <ul class="lista-notas"><li>Crear perfiles nuevos en Reddit para las lineas que aplique (Traducciones, SkillsPRO, AustraliaPRO).</li><li>Buscar y mapear comunidades (subreddits) acordes a cada servicio antes de publicar.</li><li>Armar una UTM exclusiva para Reddit en la pestana del UTM Builder, para medirlo por separado desde el primer dia.</li><li>La primera semana de enero de 2027, analizar si el canal esta funcionando (trafico, agendas o ventas atribuibles) antes de invertir mas tiempo.</li></ul>
+        <p class="nota-pie"><strong>Responsable:</strong> Equipo de comunidades (Felipe/Juliana) con apoyo de Lys &middot; <strong>Fecha objetivo:</strong> Primera semana de enero 2027 (punto de revision)</p>
+    </div>
+    </section></main>
+<script>
+function mostrarPanel(id){
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('activo');});
+  document.querySelectorAll('.tab-btn').forEach(function(btnEl){btnEl.classList.remove('activo');});
+  document.getElementById('panel-' + id).classList.add('activo');
+  document.getElementById('tab-' + id).classList.add('activo');
+}
+</script>
+</body>
+</html>
